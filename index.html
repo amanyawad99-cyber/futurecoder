@@ -3067,6 +3067,12 @@
       font-size: 0.9em;
     }
 
+  
+    /* === Strict Separation of Admin vs Student/Guest UI === */
+    body:not(.is-admin) #admin-open {
+      display: none !important;
+    }
+
   </style>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
@@ -7443,11 +7449,19 @@
       });
     }
     
-    enforceLoginGate();
     // Secret separate Admin route: ?admin or #admin
     const _isAdminUrl = /(?:\?|&)admin(?:=|$|&)/i.test(window.location.search) || /^#admin$/i.test(window.location.hash);
     if (_isAdminUrl) {
-      setTimeout(() => { openAdminLoginModal(); }, 120);
+      document.body.classList.remove("login-locked", "is-guest");
+      const _am = document.getElementById("auth-modal");
+      if (_am) _am.classList.remove("open", "gate-mode");
+      setTimeout(() => {
+        const _am2 = document.getElementById("auth-modal");
+        if (_am2) _am2.classList.remove("open", "gate-mode");
+        openAdminLoginModal();
+      }, 60);
+    } else {
+      enforceLoginGate();
     }
     const _admUserEl = document.getElementById("adm-user-input");
     if (_admUserEl) {
