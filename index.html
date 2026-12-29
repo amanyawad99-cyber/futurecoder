@@ -2,6 +2,7 @@
 <html lang="ar" dir="rtl">
 <head>
   <meta charset="UTF-8" />
+<meta name="referrer" content="strict-origin-when-cross-origin" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="description" content="منصة مبرمج المستقبل لتعليم الأطفال من 7 إلى 12 سنة أساسيات البرمجة وسكراتش بأسلوب تفاعلي ممتع — إعداد وتقديم المهندسة أماني عوض." />
   <meta property="og:title" content="مبرمج المستقبل | فكّر · ابتكر · برمج" />
@@ -3259,7 +3260,7 @@
         <button type="button" id="btn-auth-tour-video" style="border:none; background:#EC5F95; color:#fff; border-radius:999px; padding:7px 14px; font-family:inherit; font-size:0.8rem; font-weight:800; cursor:pointer; white-space:nowrap;">▶️ شاهد الجولة</button>
       </div>
       <div class="auth-admin-only-note">
-        🔑 إنشاء الحسابات متاح فقط من داخل <strong>لوحة الأدمن (المهندسة أماني عوض)</strong>.<br/>
+        🔑 إنشاء الحسابات متاح فقط من خلال <strong>لوحة الأدمن</strong>.<br/>
         أدخل اسم البطل والرمز السري اللي استلمته علشان تبدأ رحلتك!
       </div>
       <div class="auth-tabs" style="display:none;">
@@ -3308,7 +3309,6 @@
 
       <div style="margin-top:12px; text-align:center; display:flex; flex-direction:column; align-items:center; gap:6px;">
         <button type="button" class="mini-btn" id="btn-logout">تسجيل الخروج وتبديل الحساب</button>
-        <button type="button" class="auth-admin-shortcut" id="btn-auth-open-admin">🛡️ دخول الأدمن / المعلمة (لإنشاء الحسابات)</button>
       </div>
     </div>
   </div>
@@ -3324,14 +3324,22 @@
         <button type="button" class="modal-close" id="adm-close" aria-label="إغلاق">✕</button>
       </div>
 
-      <!-- Admin PIN Lock Screen -->
-      <div id="adm-lock" style="max-width:360px; margin:14px auto; text-align:center;">
+      <!-- Admin Username + Password Lock Screen -->
+      <div id="adm-lock" style="max-width:380px; margin:14px auto; text-align:center;">
         <div style="font-size:2rem; margin-bottom:6px;">🔐</div>
-        <p style="font-size:0.88rem; color:var(--muted); margin-bottom:10px;">
-          أدخلي الرقم السري للأدمن (الافتراضي: <strong>2026</strong> ويمكنك تغييره بالداخل)
+        <h4 style="font-size:1.05rem; font-weight:900; color:#1D3557; margin-bottom:4px;">بوابة دخول الأدمن الخاصة</h4>
+        <p style="font-size:0.84rem; color:var(--muted); margin-bottom:14px;">
+          أدخلي اسم المستخدم وكلمة المرور للوصول إلى لوحة التحكم وإدارة الفيديوهات والكتب.
         </p>
-        <input id="adm-pin-input" type="password" inputmode="numeric" placeholder="رمز الأدمن" style="width:100%; border:2px solid var(--border); border-radius:12px; padding:10px; font-family:inherit; text-align:center; font-size:1rem; margin-bottom:10px;" />
-        <div id="adm-pin-err" style="color:var(--danger); font-size:0.82rem; font-weight:700; margin-bottom:8px; display:none;">الرمز غير صحيح</div>
+        <div style="text-align:right; margin-bottom:10px;">
+          <label for="adm-user-input" style="display:block; font-size:0.8rem; font-weight:800; color:#1D3557; margin-bottom:4px;">اسم المستخدم</label>
+          <input id="adm-user-input" type="text" autocomplete="username" placeholder="أدخلي اسم المستخدم" style="width:100%; border:2px solid var(--border); border-radius:12px; padding:10px 12px; font-family:inherit; text-align:left; direction:ltr; font-size:0.98rem;" />
+        </div>
+        <div style="text-align:right; margin-bottom:10px;">
+          <label for="adm-pin-input" style="display:block; font-size:0.8rem; font-weight:800; color:#1D3557; margin-bottom:4px;">كلمة المرور</label>
+          <input id="adm-pin-input" type="password" autocomplete="current-password" placeholder="أدخلي كلمة المرور" style="width:100%; border:2px solid var(--border); border-radius:12px; padding:10px 12px; font-family:inherit; text-align:left; direction:ltr; font-size:0.98rem;" />
+        </div>
+        <div id="adm-pin-err" style="color:var(--danger); font-size:0.82rem; font-weight:700; margin-bottom:8px; display:none;">اسم المستخدم أو كلمة المرور غير صحيحة</div>
         <button type="button" class="action-btn btn-primary" style="width:100%;" id="adm-unlock-btn">دخول إلى لوحة الأدمن</button>
       </div>
 
@@ -3420,7 +3428,7 @@
       </div>
       <div class="video-stage">
         <video id="vm-video" controls playsinline></video>
-        <iframe id="vm-iframe" allow="autoplay; fullscreen; encrypted-media" allowfullscreen style="display:none;"></iframe>
+        <iframe id="vm-iframe" referrerpolicy="strict-origin-when-cross-origin" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share; fullscreen" allowfullscreen style="display:none;"></iframe>
         <div class="video-fallback" id="vm-fallback">
           <div style="font-size:2rem;">🎬</div>
           <strong style="font-size:1rem;">ملف الفيديو غير موجود بجانب التطبيق حالياً</strong>
@@ -3439,6 +3447,7 @@
           <button type="button" class="action-btn btn-outline" id="vm-prev">→ الفيديو السابق</button>
           <button type="button" class="action-btn btn-outline" id="vm-next">الفيديو التالي ←</button>
         </div>
+          <a href="#" target="_blank" rel="noopener noreferrer" id="vm-open-ext" class="action-btn btn-outline" style="text-decoration:none; display:none;">↗ فتح في نافذة جديدة</a>
           <a href="https://scratch.mit.edu/projects/editor/" target="_blank" rel="noopener noreferrer" class="action-btn btn-primary" style="text-decoration:none;">🧩 طبّق على سكراتش</a>
         <button type="button" class="action-btn btn-success" id="vm-mark-done">✓ خلّصت الفيديو (خذ نجمة ⭐)</button>
       </div>
@@ -3861,10 +3870,12 @@
     function toEmbedInfo(raw) {
       if (!raw || !raw.trim()) return null;
       const u = raw.trim();
-      const yt = u.match(/(?:youtube\.com\/watch\?v=|youtu\.be\/|youtube\.com\/embed\/)([A-Za-z0-9_-]{6,})/);
-      if (yt) return { kind: "iframe", url: "https://www.youtube.com/embed/" + yt[1] + "?rel=0" };
-      const gd = u.match(/drive\.google\.com\/file\/d\/([^\/]+)/);
-      if (gd) return { kind: "iframe", url: "https://drive.google.com/file/d/" + gd[1] + "/preview" };
+      const yt = u.match(/(?:youtube\.com\/watch\?v=|youtu\.be\/|youtube\.com\/embed\/|youtube\.com\/shorts\/)([A-Za-z0-9_-]{6,})/);
+      if (yt) return { kind: "iframe", url: "https://www.youtube.com/embed/" + yt[1] + "?rel=0&playsinline=1" };
+      const gd1 = u.match(/drive\.google\.com\/file\/d\/([^\/?#]+)/);
+      if (gd1) return { kind: "iframe", url: "https://drive.google.com/file/d/" + gd1[1] + "/preview" };
+      const gd2 = u.match(/drive\.google\.com\/(?:open|uc)\?(?:[^#]*&)?id=([^&#]+)/);
+      if (gd2) return { kind: "iframe", url: "https://drive.google.com/file/d/" + gd2[1] + "/preview" };
       return { kind: "video", url: u };
     }
 
@@ -3910,6 +3921,15 @@
       const custom = state.customVideoUrls && state.customVideoUrls[item.id];
       const info = custom ? toEmbedInfo(custom) : { kind: "video", url: "./" + item.file };
 
+      const extBtn = document.getElementById("vm-open-ext");
+      if (extBtn) {
+        if (custom && /^https?:\/\//i.test(custom.trim())) {
+          extBtn.href = custom.trim();
+          extBtn.style.display = "inline-flex";
+        } else {
+          extBtn.style.display = "none";
+        }
+      }
       if (info.kind === "iframe") {
         vEl.style.display = "none";
         iEl.style.display = "block";
@@ -5411,6 +5431,7 @@
     // -------- Multi-Student Local Account Store --------
     const STORE_KEY = "future_coder_platform_v2";
     let platform = {
+      adminUser: "Adminamany",
       adminPin: "2026",
       allowSelfReg: true,
       currentStudentId: null,
@@ -5706,18 +5727,31 @@
       });
     }
 
-    document.getElementById("admin-open").addEventListener("click", () => {
+    function openAdminLoginModal() {
+      const uEl = document.getElementById("adm-user-input");
+      if (uEl) uEl.value = "";
       document.getElementById("adm-pin-input").value = "";
       document.getElementById("adm-pin-err").style.display = "none";
-      document.getElementById("adm-lock").style.display = "block";
-      document.getElementById("adm-content").style.display = "none";
+      if (isAdminSession) {
+        document.getElementById("adm-lock").style.display = "none";
+        document.getElementById("adm-content").style.display = "block";
+        renderAdminTable();
+      } else {
+        document.getElementById("adm-lock").style.display = "block";
+        document.getElementById("adm-content").style.display = "none";
+      }
       document.getElementById("admin-modal").classList.add("open");
-    });
+      if (!isAdminSession && uEl) setTimeout(() => uEl.focus(), 80);
+    }
+    document.getElementById("admin-open").addEventListener("click", openAdminLoginModal);
     document.getElementById("adm-close").addEventListener("click", () => {
       document.getElementById("admin-modal").classList.remove("open");
     });
     document.getElementById("adm-unlock-btn").addEventListener("click", () => {
-      if (document.getElementById("adm-pin-input").value.trim() === platform.adminPin) {
+      const enteredUser = (document.getElementById("adm-user-input")?.value || "").trim().toLowerCase();
+      const expectedUser = (platform.adminUser || "Adminamany").trim().toLowerCase();
+      const enteredPass = (document.getElementById("adm-pin-input")?.value || "").trim();
+      if (enteredUser === expectedUser && enteredPass === String(platform.adminPin)) {
         isAdminSession = true;
         try { sessionStorage.setItem("fm_admin_session", "1"); } catch (e) {}
         document.getElementById("adm-pin-err").style.display = "none";
@@ -5869,6 +5903,7 @@
         if (setDoc.exists) {
           const d = setDoc.data();
           if (typeof d.allowSelfReg === "boolean") platform.allowSelfReg = d.allowSelfReg;
+          if (d.adminUser) platform.adminUser = d.adminUser;
           if (d.adminPin) platform.adminPin = d.adminPin;
         }
         // Sync students list (for login & admin dashboard)
@@ -5892,6 +5927,7 @@
       try {
         db.collection("config").doc("settings").set({
           allowSelfReg: !!platform.allowSelfReg,
+          adminUser: platform.adminUser || "Adminamany",
           adminPin: platform.adminPin
         }, { merge: true }).catch(() => {});
         const active = getActiveStudent();
@@ -6947,6 +6983,17 @@
     }
     
     enforceLoginGate();
+    // Secret separate Admin route: ?admin or #admin
+    const _isAdminUrl = /(?:\?|&)admin(?:=|$|&)/i.test(window.location.search) || /^#admin$/i.test(window.location.hash);
+    if (_isAdminUrl) {
+      setTimeout(() => { openAdminLoginModal(); }, 120);
+    }
+    const _admUserEl = document.getElementById("adm-user-input");
+    if (_admUserEl) {
+      _admUserEl.addEventListener("keydown", (e) => {
+        if (e.key === "Enter") { e.preventDefault(); document.getElementById("adm-pin-input")?.focus(); }
+      });
+    }
 </script>
   <!-- Printable Readiness Certificate Modal -->
   <div class="cert-overlay" id="cert-modal" role="dialog" aria-modal="true" aria-label="شهادة الاستعداد للبرمجة">
