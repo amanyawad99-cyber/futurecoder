@@ -7704,6 +7704,12 @@ body.course-scratch #fc-scratch-tour-card,#fc-scratch-tour-card{display:none!imp
           if (setDoc.exists) {
             const d = setDoc.data() || {};
             if (typeof d.allowSelfRegV2 === "boolean") platform.allowSelfRegV2 = d.allowSelfRegV2;
+            if (typeof d.whatsappUrl === "string") localStorage.setItem("fc_whatsapp_url", d.whatsappUrl);
+            if (typeof d.facebookUrl === "string") localStorage.setItem("fc_facebook_url", d.facebookUrl);
+            if (Array.isArray(d.faqs) && d.faqs.length) localStorage.setItem("fc_faqs", JSON.stringify(d.faqs));
+            if (typeof window.fcApplySocialLinks === "function") window.fcApplySocialLinks();
+            if (typeof window.fcRenderFrontFaqs === "function") window.fcRenderFrontFaqs();
+            if (typeof window.fcRenderAdminFaqs === "function") window.fcRenderAdminFaqs();
             // Deliberately ignore any legacy admin credentials stored in the cloud.
           }
         } catch (e) { /* settings failure must not block accounts */ }
@@ -10950,18 +10956,36 @@ html[data-theme="dark"] #adm-faq-manager{
   }
   function saveFaqs(arr){
     localStorage.setItem(FAQ_KEY, JSON.stringify(arr));
+    syncPublicConfigToCloud({ faqs: arr });
   }
   function normalizeWa(val){
     var v = String(val || "").trim();
     if (!v) return "";
     if (/^https?:\/\//i.test(v)) return v;
     var digits = v.replace(/[^\d]/g, "");
-    return digits ? "https://wa.me/" + digits : "";
+    if (!digits) return "";
+    if (digits.indexOf("00") === 0) digits = digits.slice(2);
+    if (digits.length === 11 && digits.indexOf("01") === 0) digits = "2" + digits;
+    return "https://wa.me/" + digits;
   }
   function normalizeUrl(val){
     var v = String(val || "").trim();
     if (!v) return "";
-    return /^https?:\/\//i.test(v) ? v : "https://" + v;
+    if (/^https?:\/\//i.test(v)) return v;
+    if (v.charAt(0) === "@") return "https://m.me/" + v.slice(1);
+    if (v.indexOf(".") === -1 && v.indexOf("/") === -1) return "https://m.me/" + v;
+    return "https://" + v;
+  }
+  function syncPublicConfigToCloud(patch){
+    try {
+      if (window.firebase && firebase.firestore && firebase.apps && firebase.apps.length) {
+        patch.updatedAt = Date.now();
+        return firebase.firestore().collection("config").doc("settings").set(patch, { merge: true })
+          .then(function(){ return true; })
+          .catch(function(){ return false; });
+      }
+    } catch (e) {}
+    return Promise.resolve(false);
   }
 
   function renderFrontFaqs(){
@@ -11056,14 +11080,20 @@ html[data-theme="dark"] #adm-faq-manager{
   var socialSave = document.getElementById("adm-social-save");
   if (socialSave) {
     socialSave.addEventListener("click", function(){
-      var waVal = (document.getElementById("adm-wa-input") || {}).value || "";
-      var fbVal = (document.getElementById("adm-fb-input") || {}).value || "";
-      localStorage.setItem(WA_KEY, waVal.trim());
-      localStorage.setItem(FB_KEY, fbVal.trim());
+      var waVal = ((document.getElementById("adm-wa-input") || {}).value || "").trim();
+      var fbVal = ((document.getElementById("adm-fb-input") || {}).value || "").trim();
+      localStorage.setItem(WA_KEY, waVal);
+      localStorage.setItem(FB_KEY, fbVal);
       applySocialLinks();
       var msg = document.getElementById("adm-social-msg");
-      if (msg) { msg.textContent = "تم الحفظ ✓"; setTimeout(function(){ msg.textContent = ""; }, 2200); }
-      if (typeof showToast === "function") showToast("تم حفظ روابط التواصل (واتساب & فيسبوك) ✅");
+      if (msg) msg.textContent = "جاري المزامنة لكل الأجهزة…";
+      syncPublicConfigToCloud({ whatsappUrl: waVal, facebookUrl: fbVal }).then(function(ok){
+        if (msg) {
+          msg.textContent = ok ? "تم الحفظ والمزامنة مع كل الأجهزة ✓" : "تم الحفظ على هذا الجهاز فقط";
+          setTimeout(function(){ msg.textContent = ""; }, 3500);
+        }
+        if (typeof showToast === "function") showToast(ok ? "تم حفظ روابط التواصل ومزامنتها لكل الزوار ✅" : "تم الحفظ محلياً (تحققي من الإنترنت للمزامنة)");
+      });
     });
   }
 
