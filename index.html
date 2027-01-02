@@ -24,7 +24,7 @@
   body{
     margin:0; font-family:"Cairo",system-ui,sans-serif; color:var(--ink);
     background:#fff; line-height:1.75; overflow-x:hidden;
-    padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));
+    padding-bottom:calc(88px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
   }
   h1,h2,h3,.font-head{font-family:"Baloo Bhaijaan 2","Cairo",sans-serif;color:var(--navy);line-height:1.35;margin:0}
   p{margin:0}
@@ -345,6 +345,19 @@
   }
   .switch-btn.active{background:linear-gradient(135deg,var(--blue),var(--pink));border-color:transparent;color:#fff;
     box-shadow:0 10px 22px rgba(231,84,143,.30)}
+  .back-btn{
+    font-family:"Baloo Bhaijaan 2";font-weight:800;font-size:1rem;cursor:pointer;min-height:48px;
+    border-radius:999px;border:2.5px solid var(--pink-line);background:#fff;color:var(--pink-dark);padding:10px 24px;
+    transition:border-color .15s,background .15s,transform .15s;
+  }
+  .back-btn:hover{border-color:var(--pink);background:var(--pink-soft);transform:translateY(-2px)}
+  #selectedCourseTitle:focus{outline:none}
+  /* انتقال تفاصيل الكورس المختار: انزلاق ناعم من اليمين كأنها صفحة منفصلة */
+  @keyframes courseSlideIn{
+    from{opacity:0;transform:translateX(clamp(36px,8vw,84px))}
+    to{opacity:1;transform:translateX(0)}
+  }
+  .course-slide-in{animation:courseSlideIn .55s cubic-bezier(.22,.61,.36,1) both;will-change:transform,opacity}
 
   /* ---------- Python course ---------- */
   .python-panel{
@@ -582,10 +595,32 @@
   .login-details-link{display:inline-block;margin-top:8px;color:var(--pink-dark);font-weight:800;text-decoration:underline;text-underline-offset:4px;padding:8px 4px}
   body.modal-open{overflow:hidden}
 
+  /* ---------- أزرار تواصل ثابتة ---------- */
+  .contact-fabs{
+    position:fixed;z-index:80;inset-inline:0;
+    bottom:calc(14px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+    display:flex;justify-content:center;gap:12px;padding-inline:16px;pointer-events:none;
+  }
+  .contact-fab{
+    pointer-events:auto;display:inline-flex;align-items:center;justify-content:center;gap:8px;
+    min-height:54px;padding:12px 24px;border-radius:999px;color:#fff;
+    font-family:"Baloo Bhaijaan 2","Cairo",sans-serif;font-weight:800;font-size:1.05rem;line-height:1.2;
+    border:2.5px solid #fff;transition:transform .15s,filter .15s;white-space:nowrap;
+  }
+  .contact-fab:hover{transform:translateY(-2px);filter:brightness(1.07)}
+  .contact-fab:focus-visible{outline:3px solid var(--yellow);outline-offset:3px}
+  .contact-fab.messenger{background:#1877f2;box-shadow:0 12px 28px rgba(24,119,242,.42)}
+  .contact-fab.whatsapp{background:#25d366;box-shadow:0 12px 28px rgba(37,211,102,.42)}
+  @media (max-width:560px){
+    .contact-fabs{gap:9px;padding-inline:12px}
+    .contact-fab{min-height:52px;padding:11px 18px;font-size:1rem}
+  }
+
   @media (prefers-reduced-motion:reduce){
     html{scroll-behavior:auto}
     .cat,.scene .star{animation:none}
-    .btn,.week,.progress .fill{transition:none}
+    .course-slide-in{animation:none}
+    .btn,.week,.progress .fill,.contact-fab{transition:none}
   }
   @media (max-width:1280px){
     .brand{font-size:1.12rem}
@@ -681,6 +716,8 @@
 
 <main id="top">
 
+  <!-- ===== الصفحة الأولى: لحد اسأل عن الكورسات المتاحة + عن المنصة + ازاي بنشرح + احجز مكانك + أسئلة أولياء الأمور ===== -->
+  <div id="homeView">
   <!-- Hero -->
   <div class="hero">
     <span class="paw paw p1" aria-hidden="true">🐾</span>
@@ -693,7 +730,7 @@
         <p class="slogan" aria-label="فكّر، ابتكر، برمج"><span class="w1">فكّر</span><span class="dot" aria-hidden="true">●</span><span class="w2">ابتكر</span><span class="dot" aria-hidden="true">●</span><span class="w3">برمج</span></p>
         <div class="hero-picker">
           <p>🧭 اختار الكورس وشوف تفاصيله بس
-            <span>اضغط على أي كورس، وهتظهر تفاصيله هو بس تحت — وتقدر تبدّل بينهم في أي وقت.</span>
+            <span>اضغط على أي كورس، وهتفتح صفحة تفاصيله هو بس — وتقدر ترجع للصفحة الأولى وتبدّل بينهم في أي وقت.</span>
           </p>
           <div class="hero-picker-btns">
             <button type="button" class="picker-btn active" data-select-course-btn="scratch" data-scroll-to-details aria-pressed="true">🐱 كورس سكراتش<small>من 7 إلى 12 سنة · بداية الرحلة</small></button>
@@ -745,11 +782,11 @@
       <div class="sec-head">
         <p class="mini">🧭 رحلة متدرجة خطوة بعد خطوة</p>
         <h2>كورسات المنصة</h2>
-        <p>اختار الكورس من البطاقتين دول، وهتظهر <b>تفاصيل الكورس المختار بس</b> تحتها — سكراتش بجولته من جوه ومستوييه وجلساته ومشروعاته وشهادته، أو بايثون بوحداته الثمانية ومشروعه وشهادته. والبطاقة المختارة بيبقى حواليها إطار أصفر واضح.</p>
+        <p>اختار الكورس من البطاقتين دول، وهتفتح <b>صفحة تفاصيل الكورس المختار بس</b> — سكراتش بجولته من جوه ومستوييه وجلساته ومشروعاته وشهادته، أو بايثون بوحداته الثمانية ومشروعه وشهادته. وبعد ما تخلّص تقدر ترجع للصفحة الأولى بزرار الرجوع.</p>
       </div>
       <div class="courses-grid">
         <article class="course-featured selected" data-course-card data-select-course="scratch" tabindex="0" aria-label="اختيار كورس سكراتش وعرض تفاصيله" data-course="كورس سكراتش" data-course-chip="🐱 كورس سكراتش للأطفال" data-details="#journey" data-details-label="شوف رحلة كورس سكراتش الأول 🗺️">
-          <span class="selected-badge">✓ الكورس المختار — تفاصيله ظاهرة تحت</span>
+          <span class="selected-badge">✓ الكورس المختار — اضغط لعرض تفاصيله</span>
           <span class="ctag">🐱 بداية الرحلة · من 7 إلى 12 سنة</span>
           <h3>كورس سكراتش للأطفال</h3>
           <p>أول كورسات المنصة وخطوة طفلك الأولى في عالم البرمجة: بيبني أول لعبة ليه بالبلوكات الملونة، <b>في مستويين</b> بيكملوا بعض.</p>
@@ -770,7 +807,7 @@
           <p class="course-login-hint">👆 اضغط على البطاقة لعرض تفاصيل سكراتش بس، أو سجّل دخولك لو عندك حساب</p>
         </article>
         <article class="course-featured python" data-course-card data-select-course="python" tabindex="0" aria-label="اختيار كورس بايثون وعرض تفاصيله" data-course="كورس بايثون" data-course-chip="🐍 كورس بايثون للأطفال" data-details="#python" data-details-label="شوف خطة كورس بايثون الأول 🐍">
-          <span class="selected-badge">✓ الكورس المختار — تفاصيله ظاهرة تحت</span>
+          <span class="selected-badge">✓ الكورس المختار — اضغط لعرض تفاصيله</span>
           <span class="ctag">🐍 الخطوة اللي بعد سكراتش · 10–12 سنة</span>
           <h3>كورس بايثون للأطفال</h3>
           <p>من اللبنات الملونة إلى <b>الكود الحقيقي</b>: طفلك بيكتب أوامر بايثون بنفسه، ويرسم بـ Turtle، ويبني ألعاباً نصية من صنعه.</p>
@@ -800,13 +837,159 @@
     </div>
   </section>
 
+  <!-- About -->
+  <section class="section" id="about" style="padding-top:0">
+    <div class="wrap">
+      <div class="panel rose">
+        <div class="about-grid">
+          <div>
+            <h2>عن منصة مبرمج المستقبل</h2>
+            <p>
+              «مبرمج المستقبل» هي <strong>بوابة الأطفال لعالم البرمجة</strong>: منصة عربية تفاعلية
+              بتاخد الطفل من أول خطوة في <strong>التفكير المنطقي</strong> لحد ما يبني ألعابه ومشاريعه
+              بنفسه ويعرضها بثقة قدام زمايله وأهله.
+            </p>
+            <p>
+              الرحلة على المنصة ماشية في <strong>مسارات وكورسات متدرجة</strong>، كل كورس خطوة للي بعده:
+              بيبدأ البطل بـ<strong>سكراتش</strong> من 7 إلى 12 سنة، يبني أول ألعابه بالبلوكات الملونة في «مدينة الأكواد»،
+              وبعدها يكمل بـ<strong>بايثون</strong> من 10 إلى 12 سنة ويكتب كوده الحقيقي بنفسه،
+              ومسارات جديدة بتتضاف تباعاً عشان الرحلة تكبر مع طفلك.
+            </p>
+            <p>
+              التعلم على المنصة باللعب والحكايات والتحديات: <strong>فيديوهات قصيرة ونجوم</strong> تشجع طفلك يكمل،
+              ومعاها <strong>لقاء مباشر كل أسبوع على Zoom</strong> للتطبيق مع بعض،
+              وعرض المشاريع، والإجابة على كل الأسئلة — في مجموعات صغيرة، 8 أطفال كحد أقصى.
+            </p>
+            <p>
+              كل كورس على المنصة مصمم للي بيبدأ من الصفر تماماً، وبيمشي بطفلك خطوة خطوة
+              لحد <strong>المشروع الختامي وشهادة الإتمام</strong>، وباب مفتوح للخطوة اللي بعدها.
+            </p>
+          </div>
+          <figure class="about-logo" style="margin:0">
+            <img src="data:image/png;base64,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" alt="شعار منصة مبرمج المستقبل: قطة بيضاء فوق لابتوب" />
+            <figcaption>أهلاً بيك في مدينة الأكواد! 🐾</figcaption>
+          </figure>
+        </div>
+        <div class="stats">
+          <div class="stat"><div class="num">7–12</div><div class="lbl">سنة — رحلة تناسب كل مرحلة عمرية</div></div>
+          <div class="stat"><div class="num">2</div><div class="lbl">مساران متدرجان: سكراتش وبايثون، والمزيد تباعاً</div></div>
+          <div class="stat"><div class="num">8</div><div class="lbl">أطفال كحد أقصى في المجموعة الواحدة</div></div>
+          <div class="stat"><div class="num">8</div><div class="lbl">لقاءات Zoom مباشرة في كل كورس</div></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Teaching method -->
+  <section class="section" id="method">
+    <div class="wrap">
+      <div class="sec-head">
+        <p class="mini">💡 إزاي بنشرح؟</p>
+        <h2>طريقة شرح تخلي طفلك يحس إنه بيلعب</h2>
+        <p>كل لقاء بيبدأ بحكاية من «مدينة الأكواد»، وكل مهارة جديدة بنمشي فيها بثلاث خطوات:</p>
+      </div>
+      <div class="steps">
+        <div class="step"><div class="n">١</div><h3>أنا أعمل 👀</h3><p>بننفّذ الخطوة قدام الأطفال على الشاشة، ببطء وبأسئلة تشدّ انتباههم.</p></div>
+        <div class="step"><div class="n">٢</div><h3>نعمل مع بعض 🤝</h3><p>بنبني المشروع سوا خطوة خطوة، والأطفال بيجاوبوا ويتوقعوا: «تفتكروا إيه اللي هيحصل؟»</p></div>
+        <div class="step"><div class="n">٣</div><h3>اعمل لوحدك 🚀</h3><p>كل طفل بيطبّق بنفسه في تحدي صغير، وبيعرض شغله وبيجمع نجوم على المنصة.</p></div>
+      </div>
+      <div class="method-grid">
+        <div class="method"><span class="emoji">📖</span><h3>حكاية في أول كل لقاء</h3><p>أبطال «مدينة الأكواد» عندهم مهمة جديدة كل مرة، والبرمجة هي الطريقة اللي هنساعدهم بيها.</p></div>
+        <div class="method"><span class="emoji">🕵️</span><h3>غلطة مقصودة كل لقاء</h3><p>بنغلط قصداً والأطفال يكتشفوا الغلطة — كده ما بيخافوش يغلطوا في مشاريعهم.</p></div>
+        <div class="method"><span class="emoji">⭐</span><h3>نجوم وتشجيع مستمر</h3><p>نجوم على المنصة، عرض مشاريع بالتناوب، واحتفال بكل خطوة صغيرة لحد الشهادة.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Booking -->
+  <section class="section" id="book" style="padding-top:0">
+    <div class="wrap">
+      <div class="book-panel">
+        <div>
+          <h2>احجز مكان ابنك في الدفعة الجديدة 🎉</h2>
+          <p>المجموعة 8 أطفال كحد أقصى عشان كل طفل ياخد حقه في المتابعة والعرض، والحجز بيتم عن طريق رسائل الصفحة.</p>
+          <ul class="book-points">
+            <li>🐾 كورس شهرين كاملين على منصة مبرمج المستقبل: سكراتش من 7 إلى 12 سنة، وبايثون من 10 إلى 12 سنة</li>
+            <li>💻 منصة تفاعلية بالعربي + لقاء Zoom أسبوعياً (8 لقاءات)</li>
+            <li>👥 مجموعة صغيرة: 8 أطفال كحد أقصى</li>
+            <li>💬 ابعتلنا رسالة على الصفحة وهنرد عليك بكل التفاصيل وموعد الدفعة الجديدة</li>
+            <li>🧭 مش متأكد تبدأ بإيه؟ قولنا سن طفلك ومستواه وهنرشّح لك الأنسب</li>
+          </ul>
+        </div>
+        <div class="msg-card">
+          <h3>✉️ رسالة جاهزة للحجز</h3>
+          <p class="msg-text" id="msgText">أهلاً، حابب/ة أحجز مكان لابني/بنتي على منصة «مبرمج المستقبل» (سكراتش / بايثون). ممكن أعرف تفاصيل الدفعة الجديدة وطريقة الاشتراك؟</p>
+          <button class="btn pink" id="copyBtn" type="button">انسخ الرسالة وابعتها لرسائل الصفحة 📋</button>
+          <p class="copy-ok" id="copyOk">اتنسخت ✅ الصقها في رسائل الصفحة وهنرد عليك بسرعة.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- FAQ -->
+  <section class="section" id="faq" style="padding-top:0">
+    <div class="wrap">
+      <div class="sec-head">
+        <p class="mini">❓ عندك سؤال؟</p>
+        <h2>أسئلة أولياء الأمور الشائعة</h2>
+      </div>
+      <div class="faq">
+        <details>
+          <summary>ابني ما يعرفش أي حاجة عن البرمجة، ينفع يبدأ؟</summary>
+          <p>أيوه، الكورس مصمم للمبتدئين تماماً. بنبدأ بحلقات تمهيد بسيطة واختبار استعداد، وبنمشي خطوة خطوة من أول «بيت سكراتش» لحد المشروع الختامي.</p>
+        </details>
+        <details>
+          <summary>إيه اللي محتاجه طفلي عشان يشارك؟</summary>
+          <p>ينفع يحضر من كمبيوتر أو لاب توب أو موبايل أو تابلت، مع اتصال إنترنت مستقر، وكل البرامج مجانية — كده يقدر يدخل المنصة ويحضر لقاءات Zoom ويطبّق على سكراتش. أول لقاء تعارف قبل المنصة، وفي آخره بنشرح لأولياء الأمور طريقة الدخول بالاسم وكلمة المرور.</p>
+        </details>
+        <details>
+          <summary>اللقاءات المباشرة إمتى؟ ولو فاته لقاء؟</summary>
+          <p>لقاء واحد أسبوعياً على Zoom، بمجموع 8 لقاءات على مدار الشهرين. والمحتوى الأساسي موجود على المنصة بفيديوهات وتحديات، فطفلك يقدر يراجع ويكمل شغله بين اللقاءات في الوقت اللي يناسبه.</p>
+        </details>
+        <details>
+          <summary>إيه الفرق بين حساب الطالب ولمحة الزائر؟</summary>
+          <p>الطالب المشترك بيدخل بالاسم وكلمة المرور وبيعيش التجربة كاملة: الفيديوهات، كتاب شرح المغامرات، رابط لقاء Zoom، مكتبة المشاريع، وبيجمع نجوم وبياخد شهادته. وللزوار الجدد لمحة تعريفية أنيقة وفيديو جولة يديهم فكرة عن أجواء المنصة قبل الاشتراك.</p>
+        </details>
+        <details>
+          <summary>هياخد شهادة في الآخر؟ وإيه المستوى الثاني؟</summary>
+          <p>أيوه، بعد إتمام الجلسات والاختبار الممتع والمشروع الختامي بياخد شهادة إتمام المستوى الأول وبيعرض مشروعه في معرض المبرمجين. وبعدها يقدر يشترك في المستوى الثاني (اشتراك منفصل) وفيه 4 دروس و8 مشاريع وشهادة تانية.</p>
+        </details>
+        <details>
+          <summary>هو كورس سكراتش ده الكورس الوحيد على المنصة؟</summary>
+          <p>لأ، كورس سكراتش واحد من كورسات منصة «مبرمج المستقبل» مش الكورس الوحيد عليها. جنبه كورس بايثون للأطفال من 10 إلى 12 سنة، ومسارات تانية وكورسات جديدة بتتضاف تباعاً. ابعتلنا رسالة على الصفحة وهنقولك إيه الكورسات المتاحة دلوقتي وإيه الأنسب لسن طفلك ومستواه.</p>
+        </details>
+        <details>
+          <summary>ابني عنده 10 سنين، يبدأ بسكراتش ولا بايثون؟</summary>
+          <p>لو لسه بيبدأ خالص وبيحب الرسم والحركة، سكراتش بداية ممتعة باللبنات الملونة. ولو جاهز يكتب كوداً حقيقياً بنفسه، بايثون للأطفال مصمم لسن 10 إلى 12 سنة وبيبدأ من الصفر بالحكايات والتحديات. وخريج سكراتش بيكمل في بايثون بثقة أكبر، لأنه فاهم الفكرة وبيتعلم يكتبها بس.</p>
+        </details>
+        <details>
+          <summary>لازم يكون خلّص سكراتش قبل بايثون؟ وإيه اللي هيطلع بيه؟</summary>
+          <p>مش لازم: بايثون الأساسيات بيبدأ من أول أمر، وكل اللي محتاجه طفلك كمبيوتر أو لابتوب أو تابلت أو موبايل وقراءة بسيطة للإنجليزي، والشرح كله بالعربي. على مدار شهرين و8 لقاءات Zoom هيتعلم المتغيرات والشروط والحلقات والرسم بـ Turtle، ويبني ألعاباً نصية ومشروعاً ختامياً يعرضه بنفسه وياخد شهادة إتمام، وبعدها يقدر يكمل في بايثون المتقدم.</p>
+        </details>
+        <details>
+          <summary>عندي حساب على المنصة، أسجّل دخولي منين؟</summary>
+          <p>من هنا على طول: اضغط على زر «تسجيل الدخول» اللي فوق، أو على زر «تسجيل الدخول» اللي على بطاقة الكورس اللي مشترك فيه — سكراتش أو بايثون — وهتظهر لك نافذة الدخول. الدخول الفعلي بيتم على المنصة نفسها بالاسم وكلمة السر اللي استلمتها عند الاشتراك.</p>
+        </details>
+        <details>
+          <summary>أحجز إزاي وأعرف التفاصيل؟</summary>
+          <p>الحجز والاستفسار عن طريق رسائل الصفحة. ابعتلنا رسالة — ممكن تنسخ الرسالة الجاهزة اللي فوق — وهنرد عليك بكل التفاصيل وموعد الدفعة الجديدة وطريقة الاشتراك. المجموعة 8 أطفال كحد أقصى، فالأماكن محدودة.</p>
+        </details>
+      </div>
+    </div>
+  </section>
+
+  </div>
+
+  <!-- ===== صفحة الكورس المنفصلة: بتظهر بالترانزيشن لما تختار سكراتش أو بايثون، وكل جزء خاص بسكراتش جوه تعريف سكراتش بس ===== -->
+  <div id="courseView" hidden>
   <!-- شريط حالة الكورس المختار -->
-  <section class="section" id="courseDetails" style="padding-top:0;padding-bottom:34px" aria-live="polite">
+  <section class="section" id="courseDetails" style="padding-top:34px;padding-bottom:34px" aria-live="polite">
     <div class="wrap">
       <div class="selected-bar">
         <div>
-          <p class="selected-kicker">👀 دلوقتي إنت بتشوف تفاصيل</p>
-          <h2 id="selectedCourseTitle">🐱 كورس سكراتش للأطفال</h2>
+          <button type="button" class="back-btn" data-go-home="#courses">رجوع للصفحة الأولى 🏠</button>
+          <p class="selected-kicker" style="margin-top:14px">👀 دلوقتي إنت بتشوف تفاصيل</p>
+          <h2 id="selectedCourseTitle" tabindex="-1">🐱 كورس سكراتش للأطفال</h2>
           <p id="selectedCourseDesc">جولة سكراتش من جوه، المستوى الأول والمستوى الثاني، الجلسات، المشروعات، والشهادة — وتفاصيل بايثون مخفية لحد ما تختارها.</p>
         </div>
         <div class="selected-switch" role="group" aria-label="التبديل بين الكورسات">
@@ -1209,146 +1392,23 @@ name = <span class="fn">input</span>(<span class="st">"Your name: "</span>)
   </div>
 
 
-  <!-- About -->
-  <section class="section" id="about" style="padding-top:0">
+
+  <!-- نهاية صفحة الكورس: رجوع أو حجز -->
+  <section class="section" style="padding-top:0" aria-label="رجوع أو حجز">
     <div class="wrap">
-      <div class="panel rose">
-        <div class="about-grid">
-          <div>
-            <h2>عن منصة مبرمج المستقبل</h2>
-            <p>
-              «مبرمج المستقبل» هي <strong>بوابة الأطفال لعالم البرمجة</strong>: منصة عربية تفاعلية
-              بتاخد الطفل من أول خطوة في <strong>التفكير المنطقي</strong> لحد ما يبني ألعابه ومشاريعه
-              بنفسه ويعرضها بثقة قدام زمايله وأهله.
-            </p>
-            <p>
-              الرحلة على المنصة ماشية في <strong>مسارات وكورسات متدرجة</strong>، كل كورس خطوة للي بعده:
-              بيبدأ البطل بـ<strong>سكراتش</strong> من 7 إلى 12 سنة، يبني أول ألعابه بالبلوكات الملونة في «مدينة الأكواد»،
-              وبعدها يكمل بـ<strong>بايثون</strong> من 10 إلى 12 سنة ويكتب كوده الحقيقي بنفسه،
-              ومسارات جديدة بتتضاف تباعاً عشان الرحلة تكبر مع طفلك.
-            </p>
-            <p>
-              التعلم على المنصة باللعب والحكايات والتحديات: <strong>فيديوهات قصيرة ونجوم</strong> تشجع طفلك يكمل،
-              ومعاها <strong>لقاء مباشر كل أسبوع على Zoom</strong> للتطبيق مع بعض،
-              وعرض المشاريع، والإجابة على كل الأسئلة — في مجموعات صغيرة، 8 أطفال كحد أقصى.
-            </p>
-            <p>
-              كل كورس على المنصة مصمم للي بيبدأ من الصفر تماماً، وبيمشي بطفلك خطوة خطوة
-              لحد <strong>المشروع الختامي وشهادة الإتمام</strong>، وباب مفتوح للخطوة اللي بعدها.
-            </p>
-          </div>
-          <figure class="about-logo" style="margin:0">
-            <img src="data:image/png;base64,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" alt="شعار منصة مبرمج المستقبل: قطة بيضاء فوق لابتوب" />
-            <figcaption>أهلاً بيك في مدينة الأكواد! 🐾</figcaption>
-          </figure>
-        </div>
-        <div class="stats">
-          <div class="stat"><div class="num">7–12</div><div class="lbl">سنة — رحلة تناسب كل مرحلة عمرية</div></div>
-          <div class="stat"><div class="num">2</div><div class="lbl">مساران متدرجان: سكراتش وبايثون، والمزيد تباعاً</div></div>
-          <div class="stat"><div class="num">8</div><div class="lbl">أطفال كحد أقصى في المجموعة الواحدة</div></div>
-          <div class="stat"><div class="num">8</div><div class="lbl">لقاءات Zoom مباشرة في كل كورس</div></div>
+      <div class="courses-strip" style="margin-top:0">
+        <p>عجبتك تفاصيل الكورس؟ 🌱
+          <span>ارجع للصفحة الأولى عشان تشوف طريقة الشرح وتحجز مكانك، أو اسألنا عن الكورسات المتاحة.</span>
+        </p>
+        <div style="display:flex;flex-wrap:wrap;gap:12px">
+          <button type="button" class="btn ghost" data-go-home="#courses">رجوع للصفحة الأولى 🏠</button>
+          <button type="button" class="btn pink" data-go-home="#book">احجز مكانك في الدفعة الجديدة 🎉</button>
         </div>
       </div>
     </div>
   </section>
 
-  <!-- Teaching method -->
-  <section class="section" id="method">
-    <div class="wrap">
-      <div class="sec-head">
-        <p class="mini">💡 إزاي بنشرح؟</p>
-        <h2>طريقة شرح تخلي طفلك يحس إنه بيلعب</h2>
-        <p>كل لقاء بيبدأ بحكاية من «مدينة الأكواد»، وكل مهارة جديدة بنمشي فيها بثلاث خطوات:</p>
-      </div>
-      <div class="steps">
-        <div class="step"><div class="n">١</div><h3>أنا أعمل 👀</h3><p>بننفّذ الخطوة قدام الأطفال على الشاشة، ببطء وبأسئلة تشدّ انتباههم.</p></div>
-        <div class="step"><div class="n">٢</div><h3>نعمل مع بعض 🤝</h3><p>بنبني المشروع سوا خطوة خطوة، والأطفال بيجاوبوا ويتوقعوا: «تفتكروا إيه اللي هيحصل؟»</p></div>
-        <div class="step"><div class="n">٣</div><h3>اعمل لوحدك 🚀</h3><p>كل طفل بيطبّق بنفسه في تحدي صغير، وبيعرض شغله وبيجمع نجوم على المنصة.</p></div>
-      </div>
-      <div class="method-grid">
-        <div class="method"><span class="emoji">📖</span><h3>حكاية في أول كل لقاء</h3><p>أبطال «مدينة الأكواد» عندهم مهمة جديدة كل مرة، والبرمجة هي الطريقة اللي هنساعدهم بيها.</p></div>
-        <div class="method"><span class="emoji">🕵️</span><h3>غلطة مقصودة كل لقاء</h3><p>بنغلط قصداً والأطفال يكتشفوا الغلطة — كده ما بيخافوش يغلطوا في مشاريعهم.</p></div>
-        <div class="method"><span class="emoji">⭐</span><h3>نجوم وتشجيع مستمر</h3><p>نجوم على المنصة، عرض مشاريع بالتناوب، واحتفال بكل خطوة صغيرة لحد الشهادة.</p></div>
-      </div>
-    </div>
-  </section>
-
-  <!-- Booking -->
-  <section class="section" id="book" style="padding-top:0">
-    <div class="wrap">
-      <div class="book-panel">
-        <div>
-          <h2>احجز مكان ابنك في الدفعة الجديدة 🎉</h2>
-          <p>المجموعة 8 أطفال كحد أقصى عشان كل طفل ياخد حقه في المتابعة والعرض، والحجز بيتم عن طريق رسائل الصفحة.</p>
-          <ul class="book-points">
-            <li>🐾 كورس شهرين كاملين على منصة مبرمج المستقبل: سكراتش من 7 إلى 12 سنة، وبايثون من 10 إلى 12 سنة</li>
-            <li>💻 منصة تفاعلية بالعربي + لقاء Zoom أسبوعياً (8 لقاءات)</li>
-            <li>👥 مجموعة صغيرة: 8 أطفال كحد أقصى</li>
-            <li>💬 ابعتلنا رسالة على الصفحة وهنرد عليك بكل التفاصيل وموعد الدفعة الجديدة</li>
-            <li>🧭 مش متأكد تبدأ بإيه؟ قولنا سن طفلك ومستواه وهنرشّح لك الأنسب</li>
-          </ul>
-        </div>
-        <div class="msg-card">
-          <h3>✉️ رسالة جاهزة للحجز</h3>
-          <p class="msg-text" id="msgText">أهلاً، حابب/ة أحجز مكان لابني/بنتي على منصة «مبرمج المستقبل» (سكراتش / بايثون). ممكن أعرف تفاصيل الدفعة الجديدة وطريقة الاشتراك؟</p>
-          <button class="btn pink" id="copyBtn" type="button">انسخ الرسالة وابعتها لرسائل الصفحة 📋</button>
-          <p class="copy-ok" id="copyOk">اتنسخت ✅ الصقها في رسائل الصفحة وهنرد عليك بسرعة.</p>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <!-- FAQ -->
-  <section class="section" id="faq" style="padding-top:0">
-    <div class="wrap">
-      <div class="sec-head">
-        <p class="mini">❓ عندك سؤال؟</p>
-        <h2>أسئلة أولياء الأمور الشائعة</h2>
-      </div>
-      <div class="faq">
-        <details>
-          <summary>ابني ما يعرفش أي حاجة عن البرمجة، ينفع يبدأ؟</summary>
-          <p>أيوه، الكورس مصمم للمبتدئين تماماً. بنبدأ بحلقات تمهيد بسيطة واختبار استعداد، وبنمشي خطوة خطوة من أول «بيت سكراتش» لحد المشروع الختامي.</p>
-        </details>
-        <details>
-          <summary>إيه اللي محتاجه طفلي عشان يشارك؟</summary>
-          <p>ينفع يحضر من كمبيوتر أو لاب توب أو موبايل أو تابلت، مع اتصال إنترنت مستقر، وكل البرامج مجانية — كده يقدر يدخل المنصة ويحضر لقاءات Zoom ويطبّق على سكراتش. أول لقاء تعارف قبل المنصة، وفي آخره بنشرح لأولياء الأمور طريقة الدخول بالاسم وكلمة المرور.</p>
-        </details>
-        <details>
-          <summary>اللقاءات المباشرة إمتى؟ ولو فاته لقاء؟</summary>
-          <p>لقاء واحد أسبوعياً على Zoom، بمجموع 8 لقاءات على مدار الشهرين. والمحتوى الأساسي موجود على المنصة بفيديوهات وتحديات، فطفلك يقدر يراجع ويكمل شغله بين اللقاءات في الوقت اللي يناسبه.</p>
-        </details>
-        <details>
-          <summary>إيه الفرق بين حساب الطالب ولمحة الزائر؟</summary>
-          <p>الطالب المشترك بيدخل بالاسم وكلمة المرور وبيعيش التجربة كاملة: الفيديوهات، كتاب شرح المغامرات، رابط لقاء Zoom، مكتبة المشاريع، وبيجمع نجوم وبياخد شهادته. وللزوار الجدد لمحة تعريفية أنيقة وفيديو جولة يديهم فكرة عن أجواء المنصة قبل الاشتراك.</p>
-        </details>
-        <details>
-          <summary>هياخد شهادة في الآخر؟ وإيه المستوى الثاني؟</summary>
-          <p>أيوه، بعد إتمام الجلسات والاختبار الممتع والمشروع الختامي بياخد شهادة إتمام المستوى الأول وبيعرض مشروعه في معرض المبرمجين. وبعدها يقدر يشترك في المستوى الثاني (اشتراك منفصل) وفيه 4 دروس و8 مشاريع وشهادة تانية.</p>
-        </details>
-        <details>
-          <summary>هو كورس سكراتش ده الكورس الوحيد على المنصة؟</summary>
-          <p>لأ، كورس سكراتش واحد من كورسات منصة «مبرمج المستقبل» مش الكورس الوحيد عليها. جنبه كورس بايثون للأطفال من 10 إلى 12 سنة، ومسارات تانية وكورسات جديدة بتتضاف تباعاً. ابعتلنا رسالة على الصفحة وهنقولك إيه الكورسات المتاحة دلوقتي وإيه الأنسب لسن طفلك ومستواه.</p>
-        </details>
-        <details>
-          <summary>ابني عنده 10 سنين، يبدأ بسكراتش ولا بايثون؟</summary>
-          <p>لو لسه بيبدأ خالص وبيحب الرسم والحركة، سكراتش بداية ممتعة باللبنات الملونة. ولو جاهز يكتب كوداً حقيقياً بنفسه، بايثون للأطفال مصمم لسن 10 إلى 12 سنة وبيبدأ من الصفر بالحكايات والتحديات. وخريج سكراتش بيكمل في بايثون بثقة أكبر، لأنه فاهم الفكرة وبيتعلم يكتبها بس.</p>
-        </details>
-        <details>
-          <summary>لازم يكون خلّص سكراتش قبل بايثون؟ وإيه اللي هيطلع بيه؟</summary>
-          <p>مش لازم: بايثون الأساسيات بيبدأ من أول أمر، وكل اللي محتاجه طفلك كمبيوتر أو لابتوب أو تابلت أو موبايل وقراءة بسيطة للإنجليزي، والشرح كله بالعربي. على مدار شهرين و8 لقاءات Zoom هيتعلم المتغيرات والشروط والحلقات والرسم بـ Turtle، ويبني ألعاباً نصية ومشروعاً ختامياً يعرضه بنفسه وياخد شهادة إتمام، وبعدها يقدر يكمل في بايثون المتقدم.</p>
-        </details>
-        <details>
-          <summary>عندي حساب على المنصة، أسجّل دخولي منين؟</summary>
-          <p>من هنا على طول: اضغط على زر «تسجيل الدخول» اللي فوق، أو على زر «تسجيل الدخول» اللي على بطاقة الكورس اللي مشترك فيه — سكراتش أو بايثون — وهتظهر لك نافذة الدخول. الدخول الفعلي بيتم على المنصة نفسها بالاسم وكلمة السر اللي استلمتها عند الاشتراك.</p>
-        </details>
-        <details>
-          <summary>أحجز إزاي وأعرف التفاصيل؟</summary>
-          <p>الحجز والاستفسار عن طريق رسائل الصفحة. ابعتلنا رسالة — ممكن تنسخ الرسالة الجاهزة اللي فوق — وهنرد عليك بكل التفاصيل وموعد الدفعة الجديدة وطريقة الاشتراك. المجموعة 8 أطفال كحد أقصى، فالأماكن محدودة.</p>
-        </details>
-      </div>
-    </div>
-  </section>
+  </div>
 
 </main>
 
@@ -1412,6 +1472,12 @@ name = <span class="fn">input</span>(<span class="st">"Your name: "</span>)
     <p class="copyright">© منصة مبرمج المستقبل — المهندسة أماني عوض — جميع الحقوق محفوظة</p>
   </div>
 </footer>
+
+<!-- أزرار تواصل ثابتة باينة على طول تحت الشاشة -->
+<nav class="contact-fabs" aria-label="تواصل سريع">
+  <a class="contact-fab messenger" href="https://m.me/61598110478631" target="_blank" rel="noopener" aria-label="رسايل صفحة مبرمج المستقبل على فيسبوك">📘 رسايل الصفحة</a>
+  <a class="contact-fab whatsapp" href="#book" aria-label="واتساب — الذهاب لقسم الحجز والاستفسار">💬 واتساب</a>
+</nav>
 
 <script>
   /* ===== تسجيل الدخول من صفحة الواجهة =====
@@ -1488,11 +1554,44 @@ name = <span class="fn">input</span>(<span class="st">"Your name: "</span>)
   };
   var selectedTitle = document.getElementById("selectedCourseTitle");
   var selectedDesc = document.getElementById("selectedCourseDesc");
+  var courseDetailsSection = document.getElementById("courseDetails");
+  var homeView = document.getElementById("homeView");
+  var courseView = document.getElementById("courseView");
+  var currentCourse = null;
 
-  function selectCourse(course, scrollToDetails) {
+  function reducedMotion() {
+    return window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  }
+  function jumpTo(el) {
+    var root = document.documentElement;
+    var prev = root.style.scrollBehavior;
+    root.style.scrollBehavior = "auto";
+    if (el) { el.scrollIntoView({ behavior: "auto" }); }
+    else { window.scrollTo(0, 0); }
+    root.style.scrollBehavior = prev;
+  }
+  function slideIn(els) {
+    if (reducedMotion()) { return; }
+    els.forEach(function (el) {
+      if (!el) { return; }
+      el.classList.remove("course-slide-in");
+      void el.offsetWidth;
+      el.classList.add("course-slide-in");
+      el.addEventListener("animationend", function () {
+        el.classList.remove("course-slide-in");
+      }, { once: true });
+    });
+  }
+
+  /* اختيار كورس: بيجهّز تفاصيله بس، ولو showView بيفتح صفحة الكورس المنفصلة بالترانزيشن */
+  function selectCourse(course, showView, animate) {
     if (!courseInfo[course]) { return; }
+    var changed = currentCourse !== course;
+    currentCourse = course;
+    var activePanel = null;
     document.querySelectorAll("[data-course-panel]").forEach(function (panel) {
       panel.hidden = panel.dataset.coursePanel !== course;
+      if (!panel.hidden) { activePanel = panel; }
     });
     document.querySelectorAll("[data-course-card]").forEach(function (card) {
       card.classList.toggle("selected", card.dataset.selectCourse === course);
@@ -1504,56 +1603,101 @@ name = <span class="fn">input</span>(<span class="st">"Your name: "</span>)
     });
     selectedTitle.textContent = courseInfo[course].title;
     selectedDesc.textContent = courseInfo[course].desc;
-    if (scrollToDetails) {
-      var reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-      document.getElementById("courseDetails").scrollIntoView({ behavior: reduce ? "auto" : "smooth" });
+    if (showView) {
+      homeView.hidden = true;
+      courseView.hidden = false;
+      jumpTo(courseDetailsSection);
+      if (animate && (changed || true)) { slideIn([courseDetailsSection, activePanel]); }
+      selectedTitle.focus({ preventScroll: true });
+    } else if (animate && !courseView.hidden && changed) {
+      jumpTo(courseDetailsSection);
+      slideIn([courseDetailsSection, activePanel]);
     }
+  }
+
+  /* الرجوع للصفحة الأولى، ولو فيه قسم مطلوب بننزل ليه على طول */
+  function showHome(hash) {
+    var wasInCourse = !courseView.hidden;
+    courseView.hidden = true;
+    homeView.hidden = false;
+    var target = hash && hash !== "#top" ? document.querySelector(hash) : null;
+    if (target) {
+      if (wasInCourse) { jumpTo(target); }
+      else { target.scrollIntoView({ behavior: reducedMotion() ? "auto" : "smooth" }); }
+    } else {
+      jumpTo(null);
+    }
+    if (wasInCourse) { slideIn([homeView]); }
   }
 
   document.querySelectorAll("[data-select-course-btn]").forEach(function (btn) {
     btn.addEventListener("click", function (e) {
       e.stopPropagation();
-      selectCourse(btn.dataset.selectCourseBtn, btn.hasAttribute("data-scroll-to-details"));
+      /* أزرار الصفحة الأولى بتفتح صفحة الكورس، وأزرار التبديل جوه صفحة الكورس بتبدّل بس */
+      var inCourseView = !!btn.closest("#courseView");
+      selectCourse(btn.dataset.selectCourseBtn, !inCourseView, true);
     });
   });
 
-  /* الضغط على بطاقة الكورس بيختاره ويظهر تفاصيله بس،
+  document.querySelectorAll("[data-go-home]").forEach(function (btn) {
+    btn.addEventListener("click", function () {
+      showHome(btn.dataset.goHome || "#top");
+    });
+  });
+
+  /* الضغط على بطاقة الكورس بيفتح صفحة تفاصيله بس،
      وزر تسجيل الدخول اللي عليها بيفتح نافذة الدخول زي ما هو */
   document.querySelectorAll("[data-course-card]").forEach(function (card) {
     card.addEventListener("click", function (e) {
       if (e.target.closest("button, a")) { return; }
-      selectCourse(card.dataset.selectCourse, true);
+      selectCourse(card.dataset.selectCourse, true, true);
     });
     card.addEventListener("keydown", function (e) {
       if (e.target === card && (e.key === "Enter" || e.key === " ")) {
         e.preventDefault();
-        selectCourse(card.dataset.selectCourse, true);
+        selectCourse(card.dataset.selectCourse, true, true);
       }
     });
   });
 
-  /* أي رابط لقسم جوه كورس بيختار الكورس الأول وبعدين ينزل لقسمه */
+  /* الروابط: أقسام الكورسات بتفتح صفحة الكورس، وأقسام الصفحة الأولى بترجع ليها */
   var hashCourse = {
     "#python": "python", "#pythonDetails": "python",
     "#platform": "scratch", "#learn": "scratch", "#journey": "scratch",
     "#projects": "scratch", "#level2": "scratch", "#scratchDetails": "scratch"
   };
+  var homeHashes = { "#top": 1, "#courses": 1, "#about": 1, "#method": 1, "#book": 1, "#faq": 1 };
   document.querySelectorAll('a[href^="#"]').forEach(function (link) {
     link.addEventListener("click", function (e) {
       var hash = link.getAttribute("href");
-      if (!hashCourse[hash]) { return; }
-      e.preventDefault();
-      if (!loginOverlay.hidden) { closeLogin(); }
-      selectCourse(hashCourse[hash], false);
-      var target = document.querySelector(hash);
-      if (target) {
-        var reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-        target.scrollIntoView({ behavior: reduce ? "auto" : "smooth" });
+      if (hashCourse[hash]) {
+        e.preventDefault();
+        if (!loginOverlay.hidden) { closeLogin(); }
+        var wasHidden = courseView.hidden;
+        selectCourse(hashCourse[hash], true, true);
+        if (hash !== "#python" && hash !== "#scratchDetails" && hash !== "#pythonDetails") {
+          var target = document.querySelector(hash);
+          if (target) {
+            if (wasHidden) { jumpTo(target); }
+            else { target.scrollIntoView({ behavior: reducedMotion() ? "auto" : "smooth" }); }
+          }
+        }
+      } else if (homeHashes[hash]) {
+        e.preventDefault();
+        if (!loginOverlay.hidden) { closeLogin(); }
+        showHome(hash);
       }
     });
   });
 
-  selectCourse(hashCourse[window.location.hash] || "scratch", false);
+  /* أول فتح: الصفحة الأولى، إلا لو الرابط جاي على قسم جوه كورس */
+  if (hashCourse[window.location.hash]) {
+    selectCourse(hashCourse[window.location.hash], true, false);
+  } else {
+    selectCourse("scratch", false, false);
+    homeView.hidden = false;
+    courseView.hidden = true;
+  }
 
   loginClose.addEventListener("click", closeLogin);
   loginOverlay.addEventListener("click", function (e) {
@@ -1592,7 +1736,7 @@ name = <span class="fn">input</span>(<span class="st">"Your name: "</span>)
         " على منصة «مبرمج المستقبل». ممكن أعرف تفاصيل الدفعة الجديدة وطريقة الاشتراك؟";
     }
     closeLogin();
-    document.getElementById("book").scrollIntoView({ behavior: "smooth" });
+    showHome("#book");
   });
 
   /* رابط التفاصيل في نافذة الدخول بيعالجه منطق اختيار الكورس فوق:
